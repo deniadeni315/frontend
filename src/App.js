@@ -53,7 +53,6 @@ export default function App() {
 
   const confirmAppointment = async (appointmentId) => {
     try {
-      // Corregido: Se asegura de mapear exactamente la ruta que espera el app.py en AWS Lambda
       const encodedAppId = encodeURIComponent(appointmentId);
       const res = await fetch(`${BASE_URL}/api/appointments/${doctorId}/${encodedAppId}/confirm`, { 
         method: 'POST' 
@@ -61,7 +60,10 @@ export default function App() {
       
       if (res.ok) {
         alert("Slot reservation flagged as Confirmed!");
-        fetchPatientList(); // Recarga la tabla de inmediato
+        // Le damos 500ms a AWS para que impacte el cambio antes de pedir la lista nueva
+        setTimeout(() => {
+          fetchPatientList();
+        }, 500);
       } else {
         alert("Server responded with an error during confirmation.");
       }
